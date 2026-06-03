@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReceptionID — The AI Receptionist for Serious Businesses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0e0c0a;
+  --ink2: #1a1714;
+  --ink3: #252220;
+  --parchment: #faf8f4;
+  --parchment2: #f3f0ea;
+  --gold: #c9a84c;
+  --gold-light: #e4c878;
+  --gold-pale: rgba(201,168,76,0.12);
+  --gold-glow: rgba(201,168,76,0.2);
+  --text: #faf8f4;
+  --text-mid: #a89e8e;
+  --text-dim: #5a534a;
+  --border: rgba(201,168,76,0.18);
+  --border-dim: rgba(250,248,244,0.07);
+  --green: #4ade80;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 999;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 4rem;
+  background: rgba(14,12,10,0.92);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600; font-size: 1.5rem; letter-spacing: 0.06em;
+  color: var(--text); text-decoration: none;
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-mark {
+  width: 28px; height: 28px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; color: var(--gold); font-weight: 700;
+  letter-spacing: 0;
+}
+.logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-size: 0.78rem; color: var(--text-mid); text-decoration: none;
+  font-weight: 500; transition: color 0.2s;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-cta {
+  background: transparent; color: var(--gold);
+  border: 1px solid var(--gold); padding: 0.55rem 1.5rem; border-radius: 3px;
+  font-family: 'Instrument Sans', sans-serif; font-size: 0.75rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; letter-spacing: 0.1em;
+  transition: all 0.25s; text-transform: uppercase;
+}
+.nav-cta:hover { background: var(--gold); color: var(--ink); }
+
+.hero {
+  min-height: 100vh;
+  display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 8rem 4rem 5rem;
+  position: relative; overflow: hidden;
+  gap: 4rem;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 80% 50%, rgba(201,168,76,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,168,76,0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 40px,
+    rgba(201,168,76,0.015) 40px,
+    rgba(201,168,76,0.015) 41px
+  );
+  pointer-events: none;
+}
+.hero-left { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-bottom: 2.5rem;
+}
+.eyebrow-line { width: 32px; height: 1px; background: var(--gold); }
+.eyebrow-text {
+  font-size: 0.72rem; color: var(--gold); font-weight: 600;
+  letter-spacing: 0.16em; text-transform: uppercase;
+}
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-size: clamp(3rem, 5.5vw, 5rem);
+  line-height: 1.1; letter-spacing: -0.01em;
+  margin-bottom: 2rem; color: var(--text);
+}
+h1 em { font-style: italic; color: var(--gold); }
+h1 strong { font-weight: 600; display: block; }
+.hero-sub {
+  font-size: 1rem; color: var(--text-mid);
+  max-width: 460px; line-height: 1.8; margin-bottom: 3rem;
+  font-weight: 400;
+}
+.hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.btn-gold {
+  background: var(--gold); color: var(--ink);
+  border: none; padding: 0.9rem 2.2rem; border-radius: 3px;
+  font-family: 'Instrument Sans', sans-serif; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; text-decoration: none; letter-spacing: 0.08em;
+  transition: all 0.25s; text-transform: uppercase;
+}
+.btn-gold:hover { background: var(--gold-light); box-shadow: 0 8px 30px var(--gold-glow); transform: translateY(-2px); }
+.btn-ghost-gold {
+  background: transparent; color: var(--text-mid);
+  border: 1px solid var(--border-dim); padding: 0.9rem 2.2rem; border-radius: 3px;
+  font-family: 'Instrument Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+  cursor: pointer; text-decoration: none; letter-spacing: 0.06em;
+  transition: all 0.25s; text-transform: uppercase;
+}
+.btn-ghost-gold:hover { border-color: var(--gold); color: var(--gold); }
+
+.hero-right { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+.call-card {
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 2rem;
+  position: relative; overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.08);
+}
+.call-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.cc-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-dim); }
+.cc-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--gold-pale); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-size: 0.85rem; color: var(--gold);
+}
+.cc-name { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.cc-num { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.04em; }
+.cc-status {
+  margin-left: auto; display: flex; align-items: center; gap: 6px;
+  background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2);
+  color: var(--green); padding: 4px 12px; border-radius: 2px;
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.cc-exchange { display: flex; flex-direction: column; gap: 1rem; }
+.cc-line { display: flex; flex-direction: column; gap: 3px; }
+.cc-speaker { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.cc-line.caller .cc-words { font-size: 0.88rem; color: var(--text-mid); line-height: 1.55; font-style: italic; }
+.cc-line.ai .cc-words { font-size: 0.88rem; color: var(--text); line-height: 1.55; }
+.cc-outcome {
+  margin-top: 1.25rem; padding: 0.8rem 1rem;
+  background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.15);
+  border-radius: 4px; font-size: 0.78rem; color: var(--green);
+  display: flex; align-items: center; gap: 8px; font-weight: 500;
+}
+.cc-note {
+  padding: 0.75rem 1rem;
+  background: var(--gold-pale); border: 1px solid var(--border);
+  border-radius: 4px; font-size: 0.78rem; color: var(--gold);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.hero-mini-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+.mini-stat {
+  background: var(--ink2); border: 1px solid var(--border-dim);
+  border-radius: 6px; padding: 1.1rem 1rem; text-align: center;
+}
+.mini-stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600; font-size: 1.8rem; color: var(--gold);
+  letter-spacing: -0.02em; line-height: 1; display: block;
+}
+.mini-stat-label { font-size: 0.7rem; color: var(--text-dim); margin-top: 4px; letter-spacing: 0.04em; }
+
+.gold-rule { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+.section { padding: 8rem 4rem; max-width: 1200px; margin: 0 auto; }
+.section.full-w { max-width: none; padding: 8rem 4rem; }
+.s-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+.s-eyebrow-line { width: 28px; height: 1px; background: var(--gold); flex-shrink: 0; }
+.s-eyebrow-text { font-size: 0.72rem; color: var(--gold); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 1.25rem;
+}
+h2 em { font-style: italic; color: var(--gold); }
+h2 strong { font-weight: 600; }
+.s-sub { font-size: 1rem; color: var(--text-mid); max-width: 500px; line-height: 1.8; }
+
+.process-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; margin-top: 5rem; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.process-step { padding: 3rem 2.5rem; border-right: 1px solid var(--border); position: relative; }
+.process-step:last-child { border-right: none; }
+.ps-num { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 4.5rem; color: rgba(201,168,76,0.15); line-height: 1; margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+.ps-title { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.3rem; margin-bottom: 0.75rem; color: var(--text); }
+.ps-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.75; }
+.ps-tag { display: inline-block; margin-top: 1.5rem; background: var(--gold-pale); border: 1px solid var(--border); color: var(--gold); font-size: 0.68rem; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 2px; text-transform: uppercase; font-weight: 600; }
+
+.feat-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 5rem; background: var(--border-dim); border: 1px solid var(--border-dim); border-radius: 8px; overflow: hidden; }
+.feat-item { background: var(--ink); padding: 2.75rem; transition: background 0.3s; position: relative; }
+.feat-item:hover { background: var(--ink2); }
+.feat-item::after { content: ''; position: absolute; bottom: 0; left: 2.75rem; right: 2.75rem; height: 1px; background: var(--border-dim); }
+.feat-item:nth-last-child(-n+2)::after { display: none; }
+.fi-icon { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-bottom: 1.25rem; background: var(--gold-pale); }
+.fi-title { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text); }
+.fi-desc { font-size: 0.875rem; color: var(--text-mid); line-height: 1.7; }
+
+.industries-band { background: var(--ink2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 4rem; }
+.ind-inner { max-width: 1200px; margin: 0 auto; }
+.ind-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 1px; margin-top: 4rem; background: var(--border-dim); border: 1px solid var(--border-dim); border-radius: 6px; overflow: hidden; }
+.ind-item { background: var(--ink2); padding: 2rem 1.25rem; text-align: center; transition: background 0.25s; }
+.ind-item:hover { background: var(--ink3); }
+.ind-glyph { font-size: 1.6rem; display: block; margin-bottom: 0.75rem; }
+.ind-name { font-size: 0.8rem; color: var(--text-mid); font-weight: 500; line-height: 1.3; letter-spacing: 0.02em; }
+
+.testi-layout { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 5rem; }
+.testi-card { border: 1px solid var(--border-dim); border-radius: 6px; padding: 2.5rem 2rem; background: var(--ink2); position: relative; }
+.testi-card::before { content: '"'; font-family: 'Cormorant Garamond', serif; position: absolute; top: 1.5rem; right: 2rem; font-size: 5rem; color: rgba(201,168,76,0.12); line-height: 1; }
+.testi-stars { color: var(--gold); font-size: 0.75rem; letter-spacing: 3px; margin-bottom: 1.25rem; }
+.testi-body { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: var(--text-mid); line-height: 1.8; margin-bottom: 2rem; }
+.testi-sig { display: flex; align-items: center; gap: 12px; }
+.testi-initials { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--gold-pale); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: var(--gold); font-weight: 700; letter-spacing: 0.05em; }
+.testi-who { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.testi-co { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.04em; }
+
+.pricing-layout { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 5rem; }
+.price-card { border: 1px solid var(--border-dim); border-radius: 6px; padding: 2.75rem 2.25rem; background: var(--ink2); position: relative; transition: border-color 0.3s; }
+.price-card:hover { border-color: var(--border); }
+.price-card.featured { border-color: var(--gold); box-shadow: 0 0 60px rgba(201,168,76,0.08); background: var(--ink3); }
+.pc-badge { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--ink); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; padding: 4px 14px; text-transform: uppercase; border-radius: 0 0 4px 4px; }
+.pc-tier { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-bottom: 1.5rem; }
+.pc-price { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 4rem; color: var(--text); line-height: 1; letter-spacing: -0.02em; }
+.pc-price sup { font-size: 1.5rem; vertical-align: super; }
+.pc-per { font-size: 0.8rem; color: var(--text-dim); margin: 0.5rem 0 1rem; }
+.pc-desc { font-size: 0.87rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-dim); }
+.pc-features { list-style: none; margin-bottom: 2.25rem; }
+.pc-features li { font-size: 0.85rem; color: var(--text-mid); padding: 0.55rem 0; display: flex; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border-dim); }
+.pc-features li:last-child { border-bottom: none; }
+.pc-features li::before { content: '—'; color: var(--gold); font-weight: 700; flex-shrink: 0; font-size: 0.75rem; margin-top: 3px; }
+.pc-cta { display: block; text-align: center; border: 1px solid var(--border); color: var(--text-mid); padding: 0.85rem; border-radius: 3px; font-family: 'Instrument Sans', sans-serif; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none; letter-spacing: 0.1em; transition: all 0.25s; text-transform: uppercase; }
+.price-card.featured .pc-cta { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.pc-cta:hover { border-color: var(--gold); color: var(--gold); }
+.price-card.featured .pc-cta:hover { background: var(--gold-light); }
+
+.faq-layout { margin-top: 5rem; }
+.faq-item { border-bottom: 1px solid var(--border-dim); }
+.faq-btn { width: 100%; background: none; border: none; text-align: left; padding: 1.75rem 0; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 2rem; font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 500; color: var(--text); transition: color 0.2s; }
+.faq-btn:hover { color: var(--gold); }
+.faq-icon { font-size: 1.25rem; color: var(--gold); font-weight: 300; transition: transform 0.3s; flex-shrink: 0; font-family: 'Instrument Sans', sans-serif; }
+.faq-btn.open .faq-icon { transform: rotate(45deg); }
+.faq-answer { display: none; padding: 0 0 1.75rem; font-size: 0.9rem; color: var(--text-mid); line-height: 1.8; max-width: 700px; }
+.faq-answer.open { display: block; }
+
+.final-cta { background: var(--ink2); border-top: 1px solid var(--border); padding: 9rem 4rem; text-align: center; position: relative; overflow: hidden; }
+.final-cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 600px; height: 400px; background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 65%); pointer-events: none; }
+.fc-eyebrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 2rem; }
+.final-cta h2 { max-width: 700px; margin: 0 auto 1.5rem; }
+.final-cta p { font-size: 1rem; color: var(--text-mid); max-width: 460px; margin: 0 auto 3rem; line-height: 1.8; }
+.final-cta .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+.fc-note { font-size: 0.75rem; color: var(--text-dim); margin-top: 1.5rem; letter-spacing: 0.06em; }
+
+footer { background: var(--ink); border-top: 1px solid var(--border-dim); padding: 4rem; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; }
+.footer-brand {}
+.footer-brand .logo { margin-bottom: 1rem; display: inline-flex; }
+.footer-tagline { font-size: 0.85rem; color: var(--text-dim); line-height: 1.75; max-width: 220px; }
+.footer-col h4 { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-bottom: 1.25rem; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 0.6rem; }
+.footer-col a { font-size: 0.85rem; color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+.footer-col a:hover { color: var(--gold); }
+.footer-base { border-top: 1px solid var(--border-dim); padding: 1.75rem 4rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-dim); flex-wrap: wrap; gap: 1rem; letter-spacing: 0.04em; }
+
+@media (max-width: 960px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 4rem; gap: 2.5rem; }
+  .hero-mini-stats { display: none; }
+  .section, .section.full-w { padding: 5rem 1.5rem; }
+  .industries-band { padding: 5rem 1.5rem; }
+  .process-grid { grid-template-columns: 1fr; }
+  .process-step { border-right: none; border-bottom: 1px solid var(--border); }
+  .process-step:last-child { border-bottom: none; }
+  .feat-layout { grid-template-columns: 1fr; }
+  .feat-item::after { left: 2.75rem; right: 2.75rem; display: block !important; }
+  .feat-item:last-child::after { display: none !important; }
+  .testi-layout, .pricing-layout { grid-template-columns: 1fr; }
+  .ind-grid { grid-template-columns: repeat(2,1fr); }
+  footer { grid-template-columns: 1fr 1fr; }
+  .footer-base { padding: 1.5rem; }
+  .final-cta { padding: 5rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark">R·</div>
+    Reception<span>ID</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#process">Process</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a href="#demo" class="nav-cta">Request Access</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-line"></div>
+      <span class="eyebrow-text">AI Receptionist · Est. 2024</span>
+    </div>
+    <h1>Your business<br><em>deserves</em> to answer<br><strong>every call.</strong></h1>
+    <p class="hero-sub">ReceptionID is a white-glove AI receptionist service for service businesses that can't afford to lose a single lead. 24/7 availability, real appointments, zero missed calls.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-gold">Request Access →</a>
+      <a href="#process" class="btn-ghost-gold">See How It Works</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="call-card">
+      <div class="cc-header">
+        <div class="cc-avatar">DW</div>
+        <div>
+          <div class="cc-name">David Whitmore</div>
+          <div class="cc-num">(469) 555 · 0182</div>
+        </div>
+        <div class="cc-status"><span class="status-dot"></span>Live</div>
+      </div>
+      <div class="cc-exchange">
+        <div class="cc-line caller">
+          <div class="cc-speaker">Caller</div>
+          <div class="cc-words">"My AC just went out — it's 102 degrees and I have two kids at home. Do you have anyone today?"</div>
+        </div>
+        <div class="cc-line ai">
+          <div class="cc-speaker">ReceptionID</div>
+          <div class="cc-words">"Absolutely, I can get someone to you today. I have a technician available at 1:30 or 3:00 PM — which works better for you?"</div>
+        </div>
+        <div class="cc-outcome">✓ &nbsp; Appointment confirmed — Today 1:30 PM · Emergency AC Service</div>
+        <div class="cc-note">📩 &nbsp; Owner notified · Lead saved to CRM · Confirmation sent</div>
+      </div>
+    </div>
+    <div class="hero-mini-stats">
+      <div class="mini-stat"><span class="mini-stat-num">100%</span><div class="mini-stat-label">Calls answered</div></div>
+      <div class="mini-stat"><span class="mini-stat-num">24/7</span><div class="mini-stat-label">Always on</div></div>
+      <div class="mini-stat"><span class="mini-stat-num">&lt;1s</span><div class="mini-stat-label">To answer</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="gold-rule">
+
+<div class="section" id="process">
+  <div class="s-eyebrow"><div class="s-eyebrow-line"></div><span class="s-eyebrow-text">The Process</span></div>
+  <h2>Operational in<br><em>under sixty minutes.</em></h2>
+  <p class="s-sub">No engineers, no lengthy onboarding. ReceptionID is built for business owners, not IT departments.</p>
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="ps-num">I</div>
+      <div class="ps-title">Brief Your AI</div>
+      <p class="ps-desc">Walk ReceptionID through your services, pricing, service areas, and how you handle common situations. It learns your voice — not a generic template. Takes about 20 minutes.</p>
+      <span class="ps-tag">~20 min</span>
+    </div>
+    <div class="process-step">
+      <div class="ps-num">II</div>
+      <div class="ps-title">Connect Your Calendar</div>
+      <p class="ps-desc">Sync with Google Calendar, Outlook, ServiceTitan, or Jobber. ReceptionID books real appointments against your live availability — zero double-bookings, zero manual follow-up.</p>
+      <span class="ps-tag">~10 min</span>
+    </div>
+    <div class="process-step">
+      <div class="ps-num">III</div>
+      <div class="ps-title">Forward Your Line</div>
+      <p class="ps-desc">Point your existing number to ReceptionID or use a new dedicated line. From that moment, every call is answered professionally — with a full transcript delivered after each one.</p>
+      <span class="ps-tag">~5 min</span>
+    </div>
+  </div>
+</div>
+
+<hr class="gold-rule">
+
+<div class="section" id="features">
+  <div class="s-eyebrow"><div class="s-eyebrow-line"></div><span class="s-eyebrow-text">Capabilities</span></div>
+  <h2>Everything a world-class<br><em>front desk</em> would do.</h2>
+  <p class="s-sub">ReceptionID handles the entire inbound experience — from first ring to confirmed booking — so you never have to.</p>
+  <div class="feat-layout">
+    <div class="feat-item"><div class="fi-icon">📞</div><div class="fi-title">24/7 Call Answering</div><p class="fi-desc">Every call answered professionally on the first ring — nights, weekends, and holidays included. No voicemails. No missed opportunities.</p></div>
+    <div class="feat-item"><div class="fi-icon">📅</div><div class="fi-title">Real-Time Booking</div><p class="fi-desc">ReceptionID checks your live calendar and books appointments in real time. Confirmations go to both you and the customer immediately.</p></div>
+    <div class="feat-item"><div class="fi-icon">🎯</div><div class="fi-title">Lead Capture & Qualification</div><p class="fi-desc">Every caller's name, number, job type, urgency, and location captured and sent to you or logged in your CRM — nothing slips through.</p></div>
+    <div class="feat-item"><div class="fi-icon">🔁</div><div class="fi-title">Intelligent Routing & Transfer</div><p class="fi-desc">Set your own rules for what warrants a live transfer. ReceptionID briefs you before connecting, so you're never cold on a call.</p></div>
+    <div class="feat-item"><div class="fi-icon">📝</div><div class="fi-title">Full Transcriptions</div><p class="fi-desc">Every conversation transcribed, summarized, and delivered. Search, review, and act on any call from your dashboard in seconds.</p></div>
+    <div class="feat-item"><div class="fi-icon">∞</div><div class="fi-title">Unlimited Simultaneous Calls</div><p class="fi-desc">Ten callers at once? Every one answered live on the first ring. No queues. No hold music. No "we're experiencing high call volume."</p></div>
+    <div class="feat-item"><div class="fi-icon">🧠</div><div class="fi-title">Custom Business Knowledge</div><p class="fi-desc">Answers your FAQs, quotes your prices, explains your process — sounds exactly like a member of your team who genuinely knows the business.</p></div>
+    <div class="feat-item"><div class="fi-icon">🔗</div><div class="fi-title">CRM & App Integrations</div><p class="fi-desc">Works with HubSpot, Salesforce, ServiceTitan, Jobber, and more. Leads and bookings flow automatically into the tools you already use.</p></div>
+  </div>
+</div>
+
+<div class="industries-band" id="industries">
+  <div class="ind-inner">
+    <div class="s-eyebrow"><div class="s-eyebrow-line"></div><span class="s-eyebrow-text">Industries Served</span></div>
+    <h2>Made for businesses<br><em>on the move.</em></h2>
+    <p class="s-sub">If you're on a roof, under a car, or at a job site when the phone rings — ReceptionID is your front desk.</p>
+    <div class="ind-grid">
+      <div class="ind-item"><span class="ind-glyph">🪟</span><div class="ind-name">Window Tinting</div></div>
+      <div class="ind-item"><span class="ind-glyph">🔑</span><div class="ind-name">Mobile Locksmiths</div></div>
+      <div class="ind-item"><span class="ind-glyph">❄️</span><div class="ind-name">HVAC Companies</div></div>
+      <div class="ind-item"><span class="ind-glyph">⚡</span><div class="ind-name">Electricians</div></div>
+      <div class="ind-item"><span class="ind-glyph">🔧</span><div class="ind-name">Plumbers</div></div>
+      <div class="ind-item"><span class="ind-glyph">🌿</span><div class="ind-name">Landscapers</div></div>
+      <div class="ind-item"><span class="ind-glyph">🧹</span><div class="ind-name">Cleaning Services</div></div>
+      <div class="ind-item"><span class="ind-glyph">🏠</span><div class="ind-name">Roofing Companies</div></div>
+      <div class="ind-item"><span class="ind-glyph">🚗</span><div class="ind-name">Auto Detailers</div></div>
+      <div class="ind-item"><span class="ind-glyph">🏗️</span><div class="ind-name">Contractors</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="s-eyebrow"><div class="s-eyebrow-line"></div><span class="s-eyebrow-text">Client Results</span></div>
+  <h2>What our clients<br><em>are experiencing.</em></h2>
+  <div class="testi-layout">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-body">"I was losing 10–15 bookings a week while on installs. ReceptionID handles every call, books the jobs, and sends me a clean summary. Revenue is up 40% in the first quarter."</p>
+      <div class="testi-sig"><div class="testi-initials">JD</div><div><div class="testi-who">Jason D.</div><div class="testi-co">Elite Window Tint · Dallas, TX</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-body">"As a solo locksmith I couldn't always pick up. ReceptionID qualifies the job, gives an ETA, and transfers if it's urgent. It's like having a dispatcher I actually trust."</p>
+      <div class="testi-sig"><div class="testi-initials">MR</div><div><div class="testi-who">Marcus R.</div><div class="testi-co">QuickKey Locksmith · Houston, TX</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-body">"During AC season my phones are chaos. ReceptionID handles the surge — every call answered, every job booked. Front desk costs are down. Bookings are up 35%. Worth every penny."</p>
+      <div class="testi-sig"><div class="testi-initials">AT</div><div><div class="testi-who">Angela T.</div><div class="testi-co">CoolAir HVAC · Phoenix, AZ</div></div></div>
+    </div>
+  </div>
+</div>
+
+<hr class="gold-rule">
+
+<div class="section" id="pricing">
+  <div class="s-eyebrow"><div class="s-eyebrow-line"></div><span class="s-eyebrow-text">Investment</span></div>
+  <h2>Straightforward pricing.<br><em>No surprises.</em></h2>
+  <p class="s-sub">Month-to-month. Cancel anytime. Every plan includes a free 14-day trial — no credit card required.</p>
+  <div class="pricing-layout">
+    <div class="price-card">
+      <div class="pc-tier">Essential</div>
+      <div class="pc-price"><sup>$</sup>149</div>
+      <div class="pc-per">per month</div>
+      <div class="pc-desc">For solo operators and smaller businesses just stepping into AI call answering.</div>
+      <ul class="pc-features">
+        <li>Up to 200 calls / month</li>
+        <li>24/7 call answering</li>
+        <li>Appointment scheduling</li>
+        <li>Lead capture & SMS alerts</li>
+        <li>Full call transcriptions</li>
+        <li>Google Calendar sync</li>
+        <li>Email support</li>
+      </ul>
+      <a href="#demo" class="pc-cta">Begin Free Trial</a>
+    </div>
+    <div class="price-card featured">
+      <div class="pc-badge">Most Selected</div>
+      <div class="pc-tier">Professional</div>
+      <div class="pc-price"><sup>$</sup>299</div>
+      <div class="pc-per">per month</div>
+      <div class="pc-desc">For growing service businesses that need the full suite of AI receptionist tools.</div>
+      <ul class="pc-features">
+        <li>Up to 600 calls / month</li>
+        <li>Everything in Essential</li>
+        <li>Intelligent call routing</li>
+        <li>CRM integration</li>
+        <li>Custom FAQs & scripts</li>
+        <li>Missed call recovery</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#demo" class="pc-cta">Begin Free Trial</a>
+    </div>
+    <div class="price-card">
+      <div class="pc-tier">Enterprise</div>
+      <div class="pc-price"><sup>$</sup>599</div>
+      <div class="pc-per">per month</div>
+      <div class="pc-desc">For high-volume operations and multi-location businesses requiring full customization.</div>
+      <ul class="pc-features">
+        <li>Unlimited calls</li>
+        <li>Everything in Professional</li>
+        <li>Multiple lines & locations</li>
+        <li>Advanced CRM & Jobber sync</li>
+        <li>Custom AI voice & persona</li>
+        <li>Dedicated account manager</li>
+        <li>Phone & chat support</li>
+      </ul>
+      <a href="#demo" class="pc-cta">Begin Free Trial</a>
+    </div>
+  </div>
+</div>
+
+<hr class="gold-rule">
+
+<div class="section" id="faq">
+  <div class="s-eyebrow"><div class="s-eyebrow-line"></div><span class="s-eyebrow-text">Questions</span></div>
+  <h2>Answers to what<br><em>clients ask us most.</em></h2>
+  <div class="faq-layout">
+    <div class="faq-item">
+      <button class="faq-btn" onclick="toggleFaq(this)">Will callers know they're speaking with an AI? <span class="faq-icon">+</span></button>
+      <div class="faq-answer">In blind testing, over 90% of callers could not identify ReceptionID as an AI. It speaks naturally, handles interruptions, and adapts to accents and off-script conversations. You can customize the name, voice, and personality to feel exactly like a member of your team.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-btn" onclick="toggleFaq(this)">How long does onboarding take? <span class="faq-icon">+</span></button>
+      <div class="faq-answer">Most clients are live within 45 minutes to an hour. The process involves briefing your AI on your business, connecting your calendar, and forwarding your number. No technical knowledge required.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-btn" onclick="toggleFaq(this)">Can I take calls myself when I want to? <span class="faq-icon">+</span></button>
+      <div class="faq-answer">Completely. You control when ReceptionID is active. Toggle it on or off from your dashboard, set it to activate after two rings, or configure it for after-hours only. It works around your schedule.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-btn" onclick="toggleFaq(this)">Will it transfer urgent calls directly to me? <span class="faq-icon">+</span></button>
+      <div class="faq-answer">Yes — you define what counts as urgent. ReceptionID will warm-transfer those calls to you immediately, giving you a brief before connecting so you're never walking into a conversation unprepared.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-btn" onclick="toggleFaq(this)">Does it work with my current phone number? <span class="faq-icon">+</span></button>
+      <div class="faq-answer">Yes. You forward your existing business number to ReceptionID — takes about two minutes. Your number stays yours. We can also provide a new dedicated line if you prefer to keep things separate.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-btn" onclick="toggleFaq(this)">Are there any long-term contracts? <span class="faq-icon">+</span></button>
+      <div class="faq-answer">None. Every ReceptionID plan is month-to-month with no setup fees and no cancellation penalty. We believe the results speak for themselves — you stay because you want to, not because you're locked in.</div>
+    </div>
+  </div>
+</div>
+
+<div class="final-cta" id="demo">
+  <div class="fc-eyebrow s-eyebrow" style="justify-content:center">
+    <div class="s-eyebrow-line"></div>
+    <span class="s-eyebrow-text">Get Started</span>
+    <div class="s-eyebrow-line"></div>
+  </div>
+  <h2>A missed call is<br><em>a missed client.</em></h2>
+  <p>Request access today and have ReceptionID answering calls for your business before the end of the week.</p>
+  <div class="actions">
+    <a href="#" class="btn-gold">Request Access →</a>
+    <a href="#" class="btn-ghost-gold">Schedule a Demo</a>
+  </div>
+  <p class="fc-note">14-day free trial · No credit card required · Setup in under one hour</p>
+</div>
+
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="logo"><div class="logo-mark">R·</div>Reception<span>ID</span></a>
+    <p class="footer-tagline">The AI receptionist for service businesses that can't afford to miss a call.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Product</h4>
+    <ul>
+      <li><a href="#process">How It Works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#industries">Industries</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Company</h4>
+    <ul>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Careers</a></li>
+      <li><a href="#demo">Contact</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Legal</h4>
+    <ul>
+      <li><a href="#">Privacy Policy</a></li>
+      <li><a href="#">Terms of Service</a></li>
+      <li><a href="#">Security</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-base">
+  <span>© 2026 ReceptionID.com · All rights reserved.</span>
+  <span>For the businesses that never stop working.</span>
+</div>
+
+<script>
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const isOpen = answer.classList.contains('open');
+    document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-btn').forEach(b => b.classList.remove('open'));
+    if (!isOpen) { answer.classList.add('open'); btn.classList.add('open'); }
+  }
+</script>
+</body>
+</html>
